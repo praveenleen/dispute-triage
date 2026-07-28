@@ -1,0 +1,967 @@
+{
+  "provider": "gemini",
+  "model": "gemini-flash-lite-latest",
+  "n_cases": 50,
+  "success_rate": 0.98,
+  "agreement_rate": 0.875,
+  "mean_latency_s": 0.8567078360007144,
+  "p95_latency_s": 1.1138082999968901,
+  "cost_per_1k_cases_usd": 0.181626,
+  "hours_saved_per_1k_cases": 46.42869226777758,
+  "failure_modes": {
+    "provider_error": 1
+  },
+  "category_distribution": {
+    "credit_reporting": 19,
+    "debt_collection": 5,
+    "account_access": 3,
+    "unauthorised_transaction": 10,
+    "loan_servicing": 2,
+    "billing_error": 7,
+    "fees_and_charges": 2,
+    "other": 1
+  },
+  "cases": [
+    {
+      "case_id": "8015220",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.812,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer alleges that Experian incorrectly reported late payments on multiple accounts in violation of the Fair Credit Reporting Act. They claim their privacy rights and consent requirements were breached.",
+        "monetary_amount": null,
+        "alleged_issue": "Incorrect reporting of late payments on credit accounts",
+        "consumer_requested_remedy": "Correction or removal of the reported late payments",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8011201",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.804,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "Consumer alleges a violation of debt validation laws by the credit reporting agency. They request immediate deletion of the accounts from their credit report.",
+        "monetary_amount": null,
+        "alleged_issue": "Violation of 15 USC 1692g and failure to provide written notice before reporting",
+        "consumer_requested_remedy": "Delete the accounts from their credit report immediately",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8140793",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.737,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer alleges that multiple accounts and inquiries on their credit report violated privacy and furnishing provisions under the Fair Credit Reporting Act. They request removal of the allegedly unlawful items.",
+        "monetary_amount": null,
+        "alleged_issue": "Violation of FCRA privacy and furnishing rights regarding listed accounts and inquiries.",
+        "consumer_requested_remedy": "Removal or correction of the accounts and inquiries reported in violation of the FCRA.",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8252575",
+      "true_product": "Debt collection",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.795,
+      "result": {
+        "category": "debt_collection",
+        "urgency": "medium",
+        "summary": "Consumer states that Credit Collection Services is reporting an invalid debt to credit agencies without providing validation or proper notice. The consumer requests correction of the credit reporting.",
+        "monetary_amount": null,
+        "alleged_issue": "Debt collection without validation and improper credit reporting",
+        "consumer_requested_remedy": "Remove the debt from consumer report and provide validation",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8247811",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.905,
+      "result": {
+        "category": "account_access",
+        "urgency": "high",
+        "summary": "Truist closed the consumer's account due to a returned check involving a third-party loan repayment, and has been holding the consumer's funds for nearly three months. The consumer requests the release of their held funds.",
+        "monetary_amount": null,
+        "alleged_issue": "Account closed and funds held without justification following a returned check.",
+        "consumer_requested_remedy": "Release the held funds and close the account properly.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8254612",
+      "true_product": "Money transfer, virtual currency, or money service",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.873,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "Consumer states US Bank erroneously processed a $4,300 check using an authorization code after initially flagging it as fraud, and has failed to return the funds. The consumer is facing eviction due to the missing money.",
+        "monetary_amount": 4300.0,
+        "alleged_issue": "Bank improperly processed a check and failed to return the funds after a fraud flag.",
+        "consumer_requested_remedy": "Return of the $4300.00 funds to the issuing bank.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8286682",
+      "true_product": "Mortgage",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.995,
+      "result": {
+        "category": "loan_servicing",
+        "urgency": "medium",
+        "summary": "The consumer paid $150.00 by check for a mortgage PMI removal appraisal, but Bank of America lost the check and failed to resolve the issue or send new paperwork. The consumer wants the appraisal process expedited to remove the $90.00 monthly PMI charge.",
+        "monetary_amount": 150.0,
+        "alleged_issue": "Bank lost appraisal check for PMI removal",
+        "consumer_requested_remedy": "Expedite PMI removal and appraisal process",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8281470",
+      "true_product": "Money transfer, virtual currency, or money service",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.818,
+      "result": {
+        "category": "loan_servicing",
+        "urgency": "high",
+        "summary": "Consumer paid off a car loan via a $100,000 wire transfer, but the bank now cannot locate the funds and continues to charge interest. The consumer is left without a closed account or clear answers.",
+        "monetary_amount": 100000.0,
+        "alleged_issue": "Wire transfer payoff funds lost by bank and continuing to charge interest",
+        "consumer_requested_remedy": "Locate the funds, close the account, and stop charging interest",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8103441",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.789,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "high",
+        "summary": "Consumer alleges identity theft and requests the removal of fraudulent accounts from their credit report under FCRA Section 605B. They attached an identity theft report and dispute a balance of $17,000.00.",
+        "monetary_amount": 17000.0,
+        "alleged_issue": "Fraudulent items on credit report due to identity theft",
+        "consumer_requested_remedy": "Remove and block fraudulent items from credit report",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8255971",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.917,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "The consumer alleges unauthorized online withdrawals totaling $10,000 from their savings account. Despite initial assurances of reimbursement, the bank later denied the claim, prompting a police report and ongoing branch escalations.",
+        "monetary_amount": 10000.0,
+        "alleged_issue": "Unauthorized withdrawals from savings account via online banking",
+        "consumer_requested_remedy": "Full refund of the unauthorized transactions",
+        "requires_human_review": true,
+        "confidence": 1.0
+      }
+    },
+    {
+      "case_id": "8296631",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.786,
+      "result": {
+        "category": "account_access",
+        "urgency": "medium",
+        "summary": "The consumer is requesting the reopening of their closed TransferWise account, which is crucial for managing their freelance business transactions. They offer to provide any necessary documentation to verify their activity and ensure policy compliance.",
+        "monetary_amount": null,
+        "alleged_issue": "Unexpected closure of consumer account",
+        "consumer_requested_remedy": "Reconsider and reactivate the closed account",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8311991",
+      "true_product": "Debt collection",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.999,
+      "result": {
+        "category": "debt_collection",
+        "urgency": "medium",
+        "summary": "The consumer alleges that OmniPoint Management Solutions engaged in unlawful debt collection practices by harassing relatives and refusing to honor a request for mail-only communication. The consumer is seeking an investigation and cessation of these activities.",
+        "monetary_amount": null,
+        "alleged_issue": "Harassment and third-party contact by debt collector in violation of the FDCPA.",
+        "consumer_requested_remedy": "Cease unlawful debt collection activities and compensate for distress.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8260149",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.799,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer states that Bank of America mistakenly enrolled them in paperless billing, causing a missed payment notification and a 30-day late mark on their credit report. They request correction of the credit reporting error.",
+        "monetary_amount": null,
+        "alleged_issue": "Incorrect 30-day late payment reported on credit report due to bank error.",
+        "consumer_requested_remedy": "Remove the late payment from the credit report.",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8267376",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.707,
+      "result": {
+        "category": "account_access",
+        "urgency": "high",
+        "summary": "The consumer's account was closed for a fraud investigation that has since been cleared, but the bank is still withholding their social security funds. The consumer is demanding the release of their held funds.",
+        "monetary_amount": null,
+        "alleged_issue": "Bank withholding funds after fraud investigation cleared",
+        "consumer_requested_remedy": "Release of held social security funds",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8022537",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.701,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "high",
+        "summary": "The consumer alleges they are a victim of identity theft and wants fraudulent records removed from their credit file. Multiple unrecognized items are being disputed.",
+        "monetary_amount": null,
+        "alleged_issue": "Identity theft and fraudulent records on credit file",
+        "consumer_requested_remedy": "Remove the disputed items from the credit file",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8250920",
+      "true_product": "Credit card",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.8,
+      "result": {
+        "category": "billing_error",
+        "urgency": "high",
+        "summary": "Consumer executed a $3,000 balance transfer from one credit card to Wells Fargo, but the amount is incorrectly duplicated on the origin card as well. Both institutions are giving conflicting information regarding the transfer.",
+        "monetary_amount": 3000.0,
+        "alleged_issue": "Duplicate balance showing on credit card after balance transfer",
+        "consumer_requested_remedy": "Resolve the balance discrepancy and remove the incorrect charge",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8183695",
+      "true_product": "Credit card",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.792,
+      "result": {
+        "category": "fees_and_charges",
+        "urgency": "medium",
+        "summary": "The consumer was charged at least $130 in interest during a claim investigation, despite a representative's assurance that interest would not be incurred. The consumer requests a reversal of the interest charges and plans to close all accounts due to poor customer service.",
+        "monetary_amount": 130.0,
+        "alleged_issue": "Improper interest charges assessed during a claim investigation",
+        "consumer_requested_remedy": "Reverse the interest charges and investigate the handling of the claim",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8276915",
+      "true_product": "Credit card",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 1.114,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "The estate administrator of a deceased cardholder is disputing a $4,800.00 balance on a Citi Simplicity card, alleging it was fraudulently opened and used by an acquaintance. Citi and the debt collector have failed to provide detailed transaction history to verify the charges.",
+        "monetary_amount": 4800.0,
+        "alleged_issue": "Fraudulent credit card account and unauthorized charges on behalf of a deceased individual.",
+        "consumer_requested_remedy": "Provide complete transaction history and records regarding the credit card account to evaluate the validity of the charges.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8237114",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.905,
+      "result": {
+        "category": "fees_and_charges",
+        "urgency": "high",
+        "summary": "The consumer was charged over $2,000 monthly for overdraft protection fees and is seeking a full refund after Union Bank failed to respond. Additionally, the consumer is dissatisfied with an $800 check settlement offered by a third party.",
+        "monetary_amount": 2000.0,
+        "alleged_issue": "Excessive withdrawal protection fees charged without proper notice or satisfactory response for a refund.",
+        "consumer_requested_remedy": "Full refund of the fees charged.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8276992",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.793,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer discovered unauthorized hard credit inquiries on their credit reports from two unknown companies, including U.S. Bancorp. They suspect potential fraud and request assistance in investigating the inquiries and correcting their credit reports.",
+        "monetary_amount": null,
+        "alleged_issue": "Unauthorized hard credit inquiries on credit report indicating potential fraud",
+        "consumer_requested_remedy": "Investigate the inquiries, fix the credit report information across all bureaus, and provide evidence supporting the claim",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8265828",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.92,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "Consumer discovered recurring unauthorized monthly withdrawals totaling $58 and $48 for plans they never signed up for. Wells Fargo partially refunded the amount but refused the rest, claiming they could not recover it from the merchant.",
+        "monetary_amount": 106.0,
+        "alleged_issue": "Unauthorized recurring charges for unknown loyalty and life insurance plans.",
+        "consumer_requested_remedy": "Full refund of the remaining stolen funds.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8278417",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.89,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer, acting as an estate trustee, alleges that The Home Depot and Citibank are furnishing incorrect information to credit reporting agencies. They claim misuse of estate assets and notes, demanding compensation for the estate.",
+        "monetary_amount": null,
+        "alleged_issue": "Furnishing incorrect information to credit reporting agencies causing harm to an estate",
+        "consumer_requested_remedy": "Compensation owed to the estate",
+        "requires_human_review": true,
+        "confidence": 0.85
+      }
+    },
+    {
+      "case_id": "8253378",
+      "true_product": "Debt or credit management",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.969,
+      "result": {
+        "category": "debt_collection",
+        "urgency": "medium",
+        "summary": "The consumer alleges that out of $1,000 paid into a debt consolidation program, only $85 was actually paid to creditors while the rest went to fees. The consumer closed the account and is requesting a larger refund and transparency regarding the mishandled funds.",
+        "monetary_amount": 1000.0,
+        "alleged_issue": "Excessive fees and poor allocation of debt consolidation payments to creditors",
+        "consumer_requested_remedy": "A larger refund of the remaining disputed money and accounting proof of creditor payments",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8278794",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.936,
+      "result": {
+        "category": "billing_error",
+        "urgency": "high",
+        "summary": "The consumer states that credit card disputes have been unresolved for over 10 months. They allege that a balance of $3600.00 was incorrectly added back onto the account.",
+        "monetary_amount": 3600.0,
+        "alleged_issue": "Unresolved credit card disputes and improper balance addition",
+        "consumer_requested_remedy": "Resolve the disputes and remove the added balance",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8285819",
+      "true_product": "Debt collection",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.676,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer disputes a debt on their credit report, claiming the bank lacks a signed contract and has violated credit reporting laws. They request the removal of the negative marks.",
+        "monetary_amount": null,
+        "alleged_issue": "Illegal credit reporting without written consent or contract.",
+        "consumer_requested_remedy": "Remove the item from their credit report.",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8267563",
+      "true_product": "Vehicle loan or lease",
+      "ok": false,
+      "failure_mode": "provider_error",
+      "error_detail": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite\\nPlease retry in 50.612119933s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '50s'}]}}",
+      "attempts": 1,
+      "latency_s": 0.0,
+      "result": null
+    },
+    {
+      "case_id": "8104816",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 1.112,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "The consumer deposited a $99,000 check from Chase to Wells Fargo, which was subsequently held due to suspected alteration while the funds were already debited from Chase. Wells Fargo has repeatedly delayed the account closure and release of funds.",
+        "monetary_amount": 99000.0,
+        "alleged_issue": "Funds from a deposited check are withheld and the account is closed due to suspected alteration allegations.",
+        "consumer_requested_remedy": "Release the funds and address the account closure.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8022530",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.695,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer is disputing multiple unauthorized credit inquiries on their Experian report, suspecting identity theft or clerical error. They request an investigation and removal of the unverified inquiries.",
+        "monetary_amount": null,
+        "alleged_issue": "Unauthorized credit inquiries on credit report",
+        "consumer_requested_remedy": "Investigate and remove unauthorized inquiries and provide an updated credit report",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8258620",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.751,
+      "result": {
+        "category": "other",
+        "urgency": "medium",
+        "summary": "The consumer states Wells Fargo rejected the transfer of their accounts into a Revocable Trust due to an EIN dispute and threatened account closure. The consumer is filing a complaint regarding the bank's processing requirements and alleged discrimination.",
+        "monetary_amount": null,
+        "alleged_issue": "Bank rejected account transfer into a trust and threatened account closure over EIN documentation.",
+        "consumer_requested_remedy": "Proper execution of trust account transfer and resolution of the corporate rejection.",
+        "requires_human_review": true,
+        "confidence": 0.85
+      }
+    },
+    {
+      "case_id": "8113781",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.935,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "high",
+        "summary": "The consumer states that TransUnion has unlawfully suppressed their credit report for over a year despite multiple contacts and submitted proof. They allege violations of the Fair Credit Reporting Act and threaten legal action and media exposure if the issue is not fixed.",
+        "monetary_amount": null,
+        "alleged_issue": "Unlawful suppression of credit report by credit reporting agency",
+        "consumer_requested_remedy": "Remove the credit report suppression immediately",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8253146",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.766,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "The consumer alleges $9,100 in unauthorized ACH mobile payments were made from their business checking account. Wells Fargo denied reimbursement stating too much time passed before notification.",
+        "monetary_amount": 9100.0,
+        "alleged_issue": "Unauthorized ACH payments and bank refusal to reimburse",
+        "consumer_requested_remedy": "Reimbursement of the $9,100 in disputed funds",
+        "requires_human_review": true,
+        "confidence": 1.0
+      }
+    },
+    {
+      "case_id": "8272528",
+      "true_product": "Debt collection",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.828,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "Consumer alleges a derogatory account on their credit report is the result of identity theft. Both the bank and credit bureau failed to properly investigate or provide original documents after receiving a cease and desist order.",
+        "monetary_amount": null,
+        "alleged_issue": "Derogatory account on credit report resulting from identity theft and improper verification by the bank.",
+        "consumer_requested_remedy": "Remove the derogatory information and provide original documents.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8272974",
+      "true_product": "Debt collection",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.771,
+      "result": {
+        "category": "debt_collection",
+        "urgency": "medium",
+        "summary": "The consumer states that a representative from Ability Recovery Services hung up on them multiple times while trying to set up a payment plan and refused to properly connect them to a supervisor. The consumer experienced unprofessional conduct and rude behavior during the collection calls.",
+        "monetary_amount": null,
+        "alleged_issue": "Unprofessional conduct and refusal to connect with a supervisor by a debt collector",
+        "consumer_requested_remedy": "To speak with a supervisor and establish a reasonable payment plan",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8259204",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.742,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer alleges violations of the Fair Credit Reporting Act regarding privacy rights and furnishing accounts without written instructions. They also reference regulations concerning credit card payment processing.",
+        "monetary_amount": null,
+        "alleged_issue": "Violation of FCRA privacy and credit reporting provisions",
+        "consumer_requested_remedy": null,
+        "requires_human_review": true,
+        "confidence": 0.85
+      }
+    },
+    {
+      "case_id": "8113652",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.856,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "high",
+        "summary": "The consumer states that TransUnion has unlawfully suppressed their credit report for over a year, causing issues with a potential home purchase. They are threatening legal action and regulatory complaints if the suppression is not lifted.",
+        "monetary_amount": null,
+        "alleged_issue": "Unlawful credit report suppression",
+        "consumer_requested_remedy": "Remove the credit report suppression immediately",
+        "requires_human_review": true,
+        "confidence": 1.0
+      }
+    },
+    {
+      "case_id": "8247935",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.893,
+      "result": {
+        "category": "billing_error",
+        "urgency": "high",
+        "summary": "The consumer disputed a $2,200 transaction after a delayed delivery, received a provisional credit, and later received the item. Due to conflicting instructions from customer service and reversed credits, the consumer ended up paying twice for a single order.",
+        "monetary_amount": 2200.0,
+        "alleged_issue": "Incorrect billing and mishandling of provisional credit and dispute resolution by customer service.",
+        "consumer_requested_remedy": "Proper resolution of the account balance, callback from management, and correction of the double charge.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8279408",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.729,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer states that a late payment is being inaccurately reported on their credit account. They are requesting that the account status be updated to Paid as Agreed or removed entirely.",
+        "monetary_amount": null,
+        "alleged_issue": "Inaccurate late payment reporting to credit bureaus",
+        "consumer_requested_remedy": "Update to Paid as Agreed or remove the entire account from the credit report",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8244965",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.821,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "The consumer alleges unauthorized withdrawals from their account and states the bank refuses to provide investigative evidence or reissue securities. They dispute the validity of the transactions and claim bank statements are misleading.",
+        "monetary_amount": null,
+        "alleged_issue": "Unauthorized transactions and refusal to provide supporting documentation or reissue securities",
+        "consumer_requested_remedy": "Provide authenticated evidence and reissue securities back to the account",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8255568",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.763,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer alleges that the creditor violated the Fair Credit Reporting Act by furnishing an account without written instructions and mishandling a late payment. They cite specific statutory sections regarding credit reporting and open-end consumer credit plans.",
+        "monetary_amount": null,
+        "alleged_issue": "Violation of Fair Credit Reporting Act regarding unauthorized furnishing and late payment reporting",
+        "consumer_requested_remedy": null,
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8252080",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.995,
+      "result": {
+        "category": "billing_error",
+        "urgency": "medium",
+        "summary": "Consumer alleges Wells Fargo failed to honor a $300 new account bonus offer due to a branch banker's error in applying the promo code. Despite acknowledging the mistake, bank representatives and management have ultimately refused to pay out the bonus.",
+        "monetary_amount": 300.0,
+        "alleged_issue": "Bank failed to credit promised $300 new account bonus due to internal staff error.",
+        "consumer_requested_remedy": "Fulfillment of the $300 bonus offer.",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8258619",
+      "true_product": "Credit card",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.93,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "Consumer discovered a fraudulently opened Home Depot credit card account in their name with unauthorized charges. Despite closing the account and filing a police report, Home Depot held the consumer responsible for the balance.",
+        "monetary_amount": null,
+        "alleged_issue": "Fraudulent account opened in consumer's name and unauthorized charges held as consumer's responsibility.",
+        "consumer_requested_remedy": "Reverse the charges, close the fraudulent account, and clear responsibility.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8286448",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.789,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer discovered multiple unauthorized hard inquiries on their credit report from companies they never financed with. They are requesting an investigation and immediate removal of these inaccurate items.",
+        "monetary_amount": null,
+        "alleged_issue": "Unauthorized hard inquiries appearing on credit report",
+        "consumer_requested_remedy": "Investigation and deletion of the unauthorized inquiries from the credit report",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8288539",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.802,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer disputes inaccurate late payments reported on their credit report between specified dates. They request verification documentation or permanent removal and updating of the status to on-time.",
+        "monetary_amount": null,
+        "alleged_issue": "Inaccurate late payments reported on credit report",
+        "consumer_requested_remedy": "Provide documentation or remove late payments and update credit report to paid on time",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8070065",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 1.148,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "The consumer fell victim to a work-from-home check scam resulting in a bounced deposit and a loss of $3400.00. They allege the bank failed to protect their funds and mishandled their initial dispute.",
+        "monetary_amount": 3400.0,
+        "alleged_issue": "Fraudulent check scam and failure to properly process dispute",
+        "consumer_requested_remedy": "Refund of the disputed funds and investigation of the bank's handling",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8136253",
+      "true_product": "Credit reporting or other personal consumer reports",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.95,
+      "result": {
+        "category": "credit_reporting",
+        "urgency": "medium",
+        "summary": "The consumer alleges that TransUnion and other entities violated the Fair Credit Reporting Act and FDCPA by reporting inaccurate information and incorrect addresses. They demand correction of their credit report and dispute the validity of listed debts.",
+        "monetary_amount": null,
+        "alleged_issue": "Inaccurate information and reporting violations under the FCRA and FDCPA",
+        "consumer_requested_remedy": "Correct inaccurate information and validate or remove disputed debts",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8236557",
+      "true_product": "Credit card",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.876,
+      "result": {
+        "category": "billing_error",
+        "urgency": "low",
+        "summary": "Consumer alleges that low credit limits, slow payment settlement times, and membership fee deductions prevented them from meeting promotional spending requirements. They did not receive the promotional bonus and are disputing the handling of their account.",
+        "monetary_amount": 590.0,
+        "alleged_issue": "Discrepancy in promotional spend calculation and slow payment settlement times",
+        "consumer_requested_remedy": "Fulfillment of the promotional offer or resolution of the fee deduction",
+        "requires_human_review": false,
+        "confidence": 0.85
+      }
+    },
+    {
+      "case_id": "8281861",
+      "true_product": "Debt collection",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.988,
+      "result": {
+        "category": "debt_collection",
+        "urgency": "medium",
+        "summary": "The consumer is disputing a $100 collection debt from Eastern Account Systems of Connecticut related to an internet-TV service that they claim was already cancelled and the equipment returned. They received multiple bills after cancellation and are now facing collection calls.",
+        "monetary_amount": 100.0,
+        "alleged_issue": "Improper debt collection for a cancelled service and returned equipment.",
+        "consumer_requested_remedy": "Removal of the debt and cessation of collection activities.",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8264063",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 0.789,
+      "result": {
+        "category": "billing_error",
+        "urgency": "medium",
+        "summary": "The consumer's account was debited $200 at a Bank of America ATM, but the machine failed to dispense the cash. The consumer filed an initial claim immediately but has not received a refund after several days.",
+        "monetary_amount": 200.0,
+        "alleged_issue": "ATM failed to dispense requested cash while still debiting the account.",
+        "consumer_requested_remedy": "Refund of the $200.00 withdrawal.",
+        "requires_human_review": false,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8269889",
+      "true_product": "Credit card",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 1.003,
+      "result": {
+        "category": "billing_error",
+        "urgency": "high",
+        "summary": "Consumer accidentally overpaid their credit card by $32,000 instead of $3,200 and experienced delays in receiving the refund from Citibank. They are disputing the delayed processing and the resulting negative balance.",
+        "monetary_amount": 24000.0,
+        "alleged_issue": "Delayed refund and processing error of an overpayment amount on credit card.",
+        "consumer_requested_remedy": "Immediate posting and refund of the overpaid funds.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "case_id": "8145292",
+      "true_product": "Checking or savings account",
+      "ok": true,
+      "failure_mode": "none",
+      "error_detail": "",
+      "attempts": 1,
+      "latency_s": 1.673,
+      "result": {
+        "category": "unauthorised_transaction",
+        "urgency": "high",
+        "summary": "The consumer fell victim to an imposter scam where the fraudster spoofed the bank's phone number, verified account details, and manipulated the consumer into facilitating a wire transfer. Wells Fargo initially denied the refund, claiming it was a scam, despite admitting the account was inappropriately unlocked.",
+        "monetary_amount": null,
+        "alleged_issue": "Unauthorized wire transfer executed after account was compromised and improperly unlocked by bank error.",
+        "consumer_requested_remedy": "Full refund of the transferred funds.",
+        "requires_human_review": true,
+        "confidence": 0.95
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@ env/
 
 data/
 results*.json
+!results.json   # the published benchmark run, kept as evidence
 .cache/
 
 .DS_Store
