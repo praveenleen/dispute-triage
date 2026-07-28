@@ -36,6 +36,8 @@ PRICING = {
     ("anthropic", "claude-sonnet-4-5"): (3.00, 15.00),
     ("openai", "gpt-4o-mini"): (0.15, 0.60),
     ("gemini", "gemini-2.0-flash"): (0.10, 0.40),
+    ("gemini", "gemini-flash-latest"): (0.30, 2.50),
+    ("gemini", "gemini-flash-lite-latest"): (0.10, 0.40),
     ("gemini", "gemini-2.5-flash"): (0.30, 2.50),
     ("gemini", "gemini-2.5-pro"): (1.25, 10.00),
 }

@@ -1,12 +1,17 @@
 """Pluggable LLM backends.
 
-Four providers behind one interface: Anthropic, OpenAI, a local Ollama server,
-and a deterministic stub. The stub exists so the pipeline, the validation logic,
-the UI and the test suite all run with zero credentials, which keeps CI honest
-and lets someone clone the repo and see it work before deciding to spend money.
+Five providers behind one interface: Anthropic, Google Gemini, OpenAI, a local
+Ollama server, and a deterministic stub. The stub exists so the pipeline, the
+validation logic, the UI and the test suite all run with zero credentials, which
+keeps CI honest and lets someone clone the repo and see it work before deciding
+to spend money.
 
-Real numbers in the README come from the Anthropic backend. The stub is not a
-model and is never presented as one.
+`ThrottledProvider` wraps any of them with a request interval and 429 backoff,
+because free tiers cap requests per minute and the resulting failure looks far
+more alarming than it is.
+
+The stub is not a model and is never presented as one. Every headline number in
+the README comes from a real backend.
 """
 
 from __future__ import annotations
@@ -124,9 +129,16 @@ class GeminiProvider:
 
     name = "gemini"
 
+    # Reasoning models spend output budget on private thinking tokens before
+    # emitting a single visible character. A max_tokens that is comfortable for
+    # a non-reasoning model silently yields an empty reply here, which surfaces
+    # as EMPTY_RESPONSE and sends you hunting for a prompt bug that is not
+    # there. Floor the budget so the visible answer always has room.
+    MIN_OUTPUT_TOKENS = 2048
+
     def __init__(
         self,
-        model: str = "gemini-2.0-flash",
+        model: str = "gemini-flash-latest",
         api_key: Optional[str] = None,
         json_mode: bool = True,
     ):
@@ -145,7 +157,7 @@ class GeminiProvider:
         cfg: dict = {
             "system_instruction": system,
             "temperature": 0,
-            "max_output_tokens": max_tokens,
+            "max_output_tokens": max(max_tokens, self.MIN_OUTPUT_TOKENS),
         }
         if self._json_mode:
             cfg["response_mime_type"] = "application/json"
@@ -159,13 +171,20 @@ class GeminiProvider:
         dt = time.perf_counter() - t0
 
         usage = getattr(resp, "usage_metadata", None)
+        visible = getattr(usage, "candidates_token_count", None) if usage else None
+        thoughts = getattr(usage, "thoughts_token_count", None) if usage else None
+        # Thinking tokens are billed as output, so cost is understated if they
+        # are ignored. Count them.
+        output_total = (visible or 0) + (thoughts or 0) if usage else None
+
         return LLMResponse(
             text=resp.text or "",
             provider=self.name,
             model=self.model,
             latency_s=dt,
             input_tokens=getattr(usage, "prompt_token_count", None) if usage else None,
-            output_tokens=getattr(usage, "candidates_token_count", None) if usage else None,
+            output_tokens=output_total,
+            raw={"visible_tokens": visible, "thinking_tokens": thoughts},
         )
 
 
@@ -281,6 +300,72 @@ class StubProvider:
 
 
 # --------------------------------------------------------------------------- #
+# Rate limiting
+# --------------------------------------------------------------------------- #
+_RATE_LIMIT_MARKERS = ("429", "resource_exhausted", "rate limit", "quota", "too many requests")
+
+
+def looks_like_rate_limit(err: Exception) -> bool:
+    s = str(err).lower()
+    return any(m in s for m in _RATE_LIMIT_MARKERS)
+
+
+class ThrottledProvider:
+    """Wraps any provider with a minimum request interval and 429 backoff.
+
+    Free tiers cap requests per minute, and the naive failure is ugly: the first
+    dozen cases succeed, then every remaining one fails instantly and the run
+    looks like a catastrophic model failure when it is really a quota ceiling.
+    Anything processing a real queue needs this, so it lives in the library
+    rather than in the benchmark script.
+    """
+
+    def __init__(
+        self,
+        inner: LLMProvider,
+        min_interval_s: float = 0.0,
+        max_retries: int = 5,
+        base_backoff_s: float = 4.0,
+    ):
+        self._inner = inner
+        self._min_interval = min_interval_s
+        self._max_retries = max_retries
+        self._base_backoff = base_backoff_s
+        self._last_call = 0.0
+        self.rate_limit_waits = 0
+
+    @property
+    def name(self) -> str:
+        return self._inner.name
+
+    @property
+    def model(self) -> str:
+        return self._inner.model
+
+    def complete(self, system: str, user: str, max_tokens: int = 1024) -> LLMResponse:
+        last_err: Optional[Exception] = None
+        for attempt in range(self._max_retries + 1):
+            gap = time.monotonic() - self._last_call
+            if self._min_interval and gap < self._min_interval:
+                time.sleep(self._min_interval - gap)
+
+            try:
+                self._last_call = time.monotonic()
+                return self._inner.complete(system, user, max_tokens)
+            except Exception as e:  # noqa: BLE001
+                if not looks_like_rate_limit(e) or attempt == self._max_retries:
+                    raise
+                last_err = e
+                self.rate_limit_waits += 1
+                # Exponential backoff. Quota windows are per minute, so the
+                # wait needs to be seconds, not milliseconds.
+                time.sleep(self._base_backoff * (2**attempt))
+
+        assert last_err is not None
+        raise last_err
+
+
+# --------------------------------------------------------------------------- #
 # Selection
 # --------------------------------------------------------------------------- #
 def get_provider(name: str = "auto", model: Optional[str] = None) -> LLMProvider:
@@ -301,7 +386,7 @@ def get_provider(name: str = "auto", model: Optional[str] = None) -> LLMProvider
     if name == "anthropic":
         return AnthropicProvider(model=model or "claude-sonnet-4-5")
     if name == "gemini":
-        return GeminiProvider(model=model or "gemini-2.0-flash")
+        return GeminiProvider(model=model or "gemini-flash-latest")
     if name == "openai":
         return OpenAIProvider(model=model or "gpt-4o-mini")
     if name == "ollama":

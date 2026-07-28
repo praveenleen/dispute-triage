@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
+from dispute_triage.llm import ThrottledProvider  # noqa: E402
 from dispute_triage import (  # noqa: E402
     evaluate,
     fetch_cases,
@@ -40,6 +41,12 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--out", default=None, help="write JSON results here")
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--min-interval", type=float, default=0.0,
+                    help="seconds between requests, for rate-limited free tiers")
+    ap.add_argument("--max-retries", type=int, default=3,
+                    help="retries on rate-limit errors before giving up")
+    ap.add_argument("--backoff", type=float, default=4.0,
+                    help="base seconds for exponential backoff on 429")
     args = ap.parse_args()
 
     print(f"Fetching {args.n} CFPB cases with narratives ...")
@@ -51,6 +58,13 @@ def main() -> int:
     print(f"  {len(cases)} cases, mean narrative length {avg_words:0.0f} words")
 
     provider = get_provider(args.provider, args.model)
+    if args.min_interval or args.max_retries != 3:
+        provider = ThrottledProvider(
+            provider,
+            min_interval_s=args.min_interval,
+            max_retries=args.max_retries,
+            base_backoff_s=args.backoff,
+        )
     print(f"Provider: {provider.name} / {provider.model}")
     if provider.name == "stub":
         print(

@@ -33,21 +33,32 @@ The ground-truth fields are withheld from the model and used only for scoring.
 
 ## Results
 
-> **Run this yourself before quoting it.** The numbers below come from the run
-> recorded in `results.json`. Regenerate with:
->
-> ```bash
-> python benchmark.py --n 50 --provider anthropic --out results.json
-> ```
+50 randomly sampled cases, mean narrative length 261 words, run against
+`gemini-flash-lite-latest` with native JSON mode. Raw output in `results.json`.
 
 | Metric | Value |
 |---|---|
-| Cases | _fill from your run_ |
-| Valid structured output | _fill_ |
-| Agreement with CFPB labels | _fill_ |
-| Mean latency per case | _fill_ |
-| Cost per 1,000 cases | _fill_ |
-| Analyst hours saved per 1,000 cases | _fill_ |
+| Cases | 50 |
+| Valid structured output | **98%** (49/50) |
+| Agreement with CFPB labels | **87.5%** (42/48 scorable) |
+| Repair rounds needed | 0 |
+| Mean latency per case | 0.86s |
+| p95 latency | 1.11s |
+| Cost per 1,000 cases | **$0.18** |
+| Analyst hours saved per 1,000 cases | ~46 |
+
+Reproduce with:
+
+```bash
+python benchmark.py --n 50 --provider gemini \
+  --model gemini-flash-lite-latest --min-interval 3 --out results.json
+```
+
+Two honest notes on that table. The single failure was **not** a model failure:
+it was a free-tier quota rejection, so model-side reliability across cases that
+actually reached the API was 49 for 49. And 48 of the 50 were scorable, because
+two carried a CFPB product label with no defensible mapping into the triage
+buckets, so they are excluded rather than counted as either right or wrong.
 
 The time-saved figure is an estimate built on a stated assumption, not a
 measurement: manual triage is assumed to take four minutes per case, and the
@@ -117,15 +128,35 @@ free string, a model inventing a new bucket would flow straight into the queue
 and quietly corrupt reporting. As an enum with `extra="forbid"`, it fails
 immediately and gets counted.
 
+**Reasoning models spend your output budget before saying anything.** The first
+Gemini run returned empty replies at `max_tokens=1024`, which the pipeline dutifully
+logged as `EMPTY_RESPONSE`. The model was not failing. It was spending roughly 220
+tokens on private thinking before emitting a visible character, and the ceiling cut
+it off mid-thought. Two consequences: the token floor has to account for reasoning
+(`MIN_OUTPUT_TOKENS` in `llm.py`), and thinking tokens are billed as output, so any
+cost estimate that counts only visible tokens is wrong. Both are handled.
+
+**Rate limits fail in a shape that looks like a catastrophe.** A 50-case run on the
+Gemini free tier produced 13 clean results and then 37 instant failures. On the
+summary that reads like a 26% success rate and a broken pipeline. It was a
+per-minute quota ceiling, and the 13 cases that ran were 13 for 13. `ThrottledProvider`
+now adds a minimum request interval and exponential backoff on 429, and
+deliberately does not retry non-quota errors, because backing off five times on an
+auth failure just wastes eight seconds before telling you the same thing.
+
 **Native JSON mode moves the problem rather than solving it.** Gemini and Ollama
-can constrain decoding to valid JSON, rather than being asked politely in the
-prompt. Turning that on largely eliminates `NO_JSON_FOUND` and `MALFORMED_JSON`,
-because you stop receiving apologies and markdown fences. What it does not touch
-is `SCHEMA_VIOLATION` and `IMPLAUSIBLE_VALUE`: you now reliably get well-formed
-JSON that is sometimes wrong, which is arguably the more dangerous failure since
-it looks correct. Validation still earns its place. Run the benchmark with
-`--provider gemini` and compare the failure breakdown against `--provider
-anthropic` to see the distribution shift.
+can constrain decoding to valid JSON rather than politely asking for it in the
+prompt. With it enabled the 50-case run needed **zero repair rounds**: no
+apologies, no markdown fences, no truncated objects. That is a real result and it
+is why the extraction layer looks over-engineered for this particular benchmark.
+
+It is worth being precise about what that does and does not buy. Constrained
+decoding removes `NO_JSON_FOUND` and `MALFORMED_JSON`. It does nothing for
+`SCHEMA_VIOLATION` or `IMPLAUSIBLE_VALUE`, because a grammar can guarantee
+well-formed JSON but not a sensible amount or a correct category. You trade
+obvious failures for quiet ones, which is the more dangerous direction, and the
+reason validation stays. Swap to a backend without JSON mode, or set
+`json_mode=False`, and the fenced and chatty replies come straight back.
 
 ---
 
