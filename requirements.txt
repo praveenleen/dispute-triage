@@ -6,6 +6,7 @@ streamlit>=1.30
 # Model backends. Install whichever you plan to use. The project also runs with
 # no backend installed at all, via a local Ollama server or the offline stub.
 anthropic>=0.40
+google-genai>=1.0
 openai>=1.0
 
 # Tests

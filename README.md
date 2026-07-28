@@ -117,6 +117,16 @@ free string, a model inventing a new bucket would flow straight into the queue
 and quietly corrupt reporting. As an enum with `extra="forbid"`, it fails
 immediately and gets counted.
 
+**Native JSON mode moves the problem rather than solving it.** Gemini and Ollama
+can constrain decoding to valid JSON, rather than being asked politely in the
+prompt. Turning that on largely eliminates `NO_JSON_FOUND` and `MALFORMED_JSON`,
+because you stop receiving apologies and markdown fences. What it does not touch
+is `SCHEMA_VIOLATION` and `IMPLAUSIBLE_VALUE`: you now reliably get well-formed
+JSON that is sometimes wrong, which is arguably the more dangerous failure since
+it looks correct. Validation still earns its place. Run the benchmark with
+`--provider gemini` and compare the failure breakdown against `--provider
+anthropic` to see the distribution shift.
+
 ---
 
 ## Running it
@@ -138,8 +148,16 @@ streamlit run app.py
 For a real measurement, set a key and pick a backend:
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...        # or OPENAI_API_KEY
+export ANTHROPIC_API_KEY=sk-ant-...
 python benchmark.py --n 50 --provider anthropic --out results.json
+```
+
+Google Gemini has a free tier, so it is the cheapest way to get real numbers.
+Get a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey):
+
+```bash
+export GEMINI_API_KEY=...
+python benchmark.py --n 50 --provider gemini --out results.json
 ```
 
 Or run a local model with no key and no cost:
@@ -164,7 +182,7 @@ it.**
 ```
 src/dispute_triage/
   schema.py     structured output contract, closed enums, field validators
-  llm.py        four backends behind one interface: Anthropic, OpenAI, Ollama, stub
+  llm.py        five backends behind one interface: Anthropic, Gemini, OpenAI, Ollama, stub
   ingest.py     CFPB loader with local caching
   triage.py     prompting, JSON extraction, failure taxonomy, repair loop
   metrics.py    reliability, latency, cost, agreement, time saved

@@ -43,7 +43,7 @@ with st.sidebar:
 
     provider_name = st.selectbox(
         "Model backend",
-        ["auto", "anthropic", "openai", "ollama", "stub"],
+        ["auto", "anthropic", "gemini", "openai", "ollama", "stub"],
         help="`auto` picks whichever backend has credentials available.",
     )
     model_override = st.text_input("Model (optional)", value="")

@@ -109,6 +109,67 @@ class OpenAIProvider:
 
 
 # --------------------------------------------------------------------------- #
+# Google Gemini
+# --------------------------------------------------------------------------- #
+class GeminiProvider:
+    """Gemini via Google's SDK.
+
+    Worth noting for the benchmark: Gemini exposes a native JSON mode
+    (`response_mime_type`), which constrains decoding rather than merely asking
+    the model nicely. That measurably shifts the failure distribution away from
+    MALFORMED_JSON and towards SCHEMA_VIOLATION, because you stop getting prose
+    and fenced replies and start getting well-formed JSON with the occasional
+    wrong field. Set `json_mode=False` to compare against plain prompting.
+    """
+
+    name = "gemini"
+
+    def __init__(
+        self,
+        model: str = "gemini-2.0-flash",
+        api_key: Optional[str] = None,
+        json_mode: bool = True,
+    ):
+        from google import genai  # imported lazily
+
+        self.model = model
+        self._json_mode = json_mode
+        key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not key:
+            raise RuntimeError("set GEMINI_API_KEY (or GOOGLE_API_KEY)")
+        self._client = genai.Client(api_key=key)
+
+    def complete(self, system: str, user: str, max_tokens: int = 1024) -> LLMResponse:
+        from google.genai import types
+
+        cfg: dict = {
+            "system_instruction": system,
+            "temperature": 0,
+            "max_output_tokens": max_tokens,
+        }
+        if self._json_mode:
+            cfg["response_mime_type"] = "application/json"
+
+        t0 = time.perf_counter()
+        resp = self._client.models.generate_content(
+            model=self.model,
+            contents=user,
+            config=types.GenerateContentConfig(**cfg),
+        )
+        dt = time.perf_counter() - t0
+
+        usage = getattr(resp, "usage_metadata", None)
+        return LLMResponse(
+            text=resp.text or "",
+            provider=self.name,
+            model=self.model,
+            latency_s=dt,
+            input_tokens=getattr(usage, "prompt_token_count", None) if usage else None,
+            output_tokens=getattr(usage, "candidates_token_count", None) if usage else None,
+        )
+
+
+# --------------------------------------------------------------------------- #
 # Ollama (local, free, no key)
 # --------------------------------------------------------------------------- #
 class OllamaProvider:
@@ -228,6 +289,8 @@ def get_provider(name: str = "auto", model: Optional[str] = None) -> LLMProvider
     if name == "auto":
         if os.environ.get("ANTHROPIC_API_KEY"):
             name = "anthropic"
+        elif os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+            name = "gemini"
         elif os.environ.get("OPENAI_API_KEY"):
             name = "openai"
         elif _ollama_alive():
@@ -237,6 +300,8 @@ def get_provider(name: str = "auto", model: Optional[str] = None) -> LLMProvider
 
     if name == "anthropic":
         return AnthropicProvider(model=model or "claude-sonnet-4-5")
+    if name == "gemini":
+        return GeminiProvider(model=model or "gemini-2.0-flash")
     if name == "openai":
         return OpenAIProvider(model=model or "gpt-4o-mini")
     if name == "ollama":

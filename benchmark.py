@@ -33,7 +33,7 @@ def main() -> int:
     ap.add_argument(
         "--provider",
         default="auto",
-        choices=["auto", "anthropic", "openai", "ollama", "stub"],
+        choices=["auto", "anthropic", "gemini", "openai", "ollama", "stub"],
     )
     ap.add_argument("--model", default=None)
     ap.add_argument("--repairs", type=int, default=1, help="repair attempts (default 1)")
