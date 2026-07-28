@@ -1,0 +1,255 @@
+"""Pluggable LLM backends.
+
+Four providers behind one interface: Anthropic, OpenAI, a local Ollama server,
+and a deterministic stub. The stub exists so the pipeline, the validation logic,
+the UI and the test suite all run with zero credentials, which keeps CI honest
+and lets someone clone the repo and see it work before deciding to spend money.
+
+Real numbers in the README come from the Anthropic backend. The stub is not a
+model and is never presented as one.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Optional, Protocol
+
+
+@dataclass
+class LLMResponse:
+    text: str
+    provider: str
+    model: str
+    latency_s: float
+    input_tokens: Optional[int] = None
+    output_tokens: Optional[int] = None
+    raw: dict = field(default_factory=dict)
+
+
+class LLMProvider(Protocol):
+    name: str
+    model: str
+
+    def complete(self, system: str, user: str, max_tokens: int = 1024) -> LLMResponse:
+        ...
+
+
+# --------------------------------------------------------------------------- #
+# Anthropic
+# --------------------------------------------------------------------------- #
+class AnthropicProvider:
+    """Claude. Primary backend for the benchmark numbers in the README."""
+
+    name = "anthropic"
+
+    def __init__(self, model: str = "claude-sonnet-4-5", api_key: Optional[str] = None):
+        import anthropic  # imported lazily so the package stays optional
+
+        self.model = model
+        self._client = anthropic.Anthropic(
+            api_key=api_key or os.environ["ANTHROPIC_API_KEY"]
+        )
+
+    def complete(self, system: str, user: str, max_tokens: int = 1024) -> LLMResponse:
+        t0 = time.perf_counter()
+        msg = self._client.messages.create(
+            model=self.model,
+            max_tokens=max_tokens,
+            system=system,
+            temperature=0,  # deterministic extraction, not creative writing
+            messages=[{"role": "user", "content": user}],
+        )
+        dt = time.perf_counter() - t0
+        return LLMResponse(
+            text="".join(b.text for b in msg.content if b.type == "text"),
+            provider=self.name,
+            model=self.model,
+            latency_s=dt,
+            input_tokens=msg.usage.input_tokens,
+            output_tokens=msg.usage.output_tokens,
+        )
+
+
+# --------------------------------------------------------------------------- #
+# OpenAI
+# --------------------------------------------------------------------------- #
+class OpenAIProvider:
+    name = "openai"
+
+    def __init__(self, model: str = "gpt-4o-mini", api_key: Optional[str] = None):
+        from openai import OpenAI
+
+        self.model = model
+        self._client = OpenAI(api_key=api_key or os.environ["OPENAI_API_KEY"])
+
+    def complete(self, system: str, user: str, max_tokens: int = 1024) -> LLMResponse:
+        t0 = time.perf_counter()
+        r = self._client.chat.completions.create(
+            model=self.model,
+            max_tokens=max_tokens,
+            temperature=0,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        )
+        dt = time.perf_counter() - t0
+        return LLMResponse(
+            text=r.choices[0].message.content or "",
+            provider=self.name,
+            model=self.model,
+            latency_s=dt,
+            input_tokens=r.usage.prompt_tokens if r.usage else None,
+            output_tokens=r.usage.completion_tokens if r.usage else None,
+        )
+
+
+# --------------------------------------------------------------------------- #
+# Ollama (local, free, no key)
+# --------------------------------------------------------------------------- #
+class OllamaProvider:
+    """Local models via an Ollama server on 127.0.0.1:11434."""
+
+    name = "ollama"
+
+    def __init__(self, model: str = "llama3.1:8b", host: str = "http://127.0.0.1:11434"):
+        self.model = model
+        self._host = host.rstrip("/")
+
+    def complete(self, system: str, user: str, max_tokens: int = 1024) -> LLMResponse:
+        import requests
+
+        t0 = time.perf_counter()
+        r = requests.post(
+            f"{self._host}/api/chat",
+            json={
+                "model": self.model,
+                "stream": False,
+                "format": "json",  # Ollama's native JSON mode
+                "options": {"temperature": 0, "num_predict": max_tokens},
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+            },
+            timeout=180,
+        )
+        r.raise_for_status()
+        data = r.json()
+        return LLMResponse(
+            text=data["message"]["content"],
+            provider=self.name,
+            model=self.model,
+            latency_s=time.perf_counter() - t0,
+            input_tokens=data.get("prompt_eval_count"),
+            output_tokens=data.get("eval_count"),
+        )
+
+
+# --------------------------------------------------------------------------- #
+# Deterministic stub
+# --------------------------------------------------------------------------- #
+_KEYWORDS: list[tuple[str, str]] = [
+    (r"unauthori[sz]ed|fraudulent charge|didn'?t make this|stolen card", "unauthorised_transaction"),
+    (r"credit report|experian|equifax|transunion|inaccurate information", "credit_reporting"),
+    (r"debt collector|collection agency|harass", "debt_collection"),
+    (r"locked out|can'?t access|log ?in|frozen account", "account_access"),
+    (r"mortgage|loan servic|escrow|forbearance", "loan_servicing"),
+    (r"overdraft|late fee|interest charge|fee", "fees_and_charges"),
+    (r"double charged|billed twice|billing error|wrong amount", "billing_error"),
+]
+
+
+class StubProvider:
+    """Rule-based stand-in so the repo runs with no credentials.
+
+    It returns correctly shaped JSON via keyword matching. It is a fixture for
+    tests and offline demos, not a model, and its accuracy is reported
+    separately in the benchmark so it can never be mistaken for a real result.
+    """
+
+    name = "stub"
+    model = "rule-based-stub"
+
+    def complete(self, system: str, user: str, max_tokens: int = 1024) -> LLMResponse:
+        t0 = time.perf_counter()
+        text = user.lower()
+
+        category = "other"
+        for pattern, label in _KEYWORDS:
+            if re.search(pattern, text):
+                category = label
+                break
+
+        amount = None
+        m = re.search(r"\$\s?([\d,]+(?:\.\d{2})?)", user)
+        if m:
+            try:
+                amount = float(m.group(1).replace(",", ""))
+            except ValueError:
+                amount = None
+
+        urgency = "high" if category == "unauthorised_transaction" else "medium"
+        if amount and amount > 5000:
+            urgency = "high"
+
+        narrative = user.strip().replace("\n", " ")
+        snippet = re.sub(r"\s+", " ", narrative)[-600:]
+        summary = f"Consumer reports an issue categorised as {category.replace('_', ' ')}. {snippet[:200]}"
+
+        payload = {
+            "category": category,
+            "urgency": urgency,
+            "summary": summary[:400],
+            "monetary_amount": amount,
+            "alleged_issue": category.replace("_", " "),
+            "consumer_requested_remedy": None,
+            "requires_human_review": urgency == "high",
+            "confidence": 0.35,  # deliberately low: this is not a model
+        }
+        return LLMResponse(
+            text=json.dumps(payload),
+            provider=self.name,
+            model=self.model,
+            latency_s=time.perf_counter() - t0,
+        )
+
+
+# --------------------------------------------------------------------------- #
+# Selection
+# --------------------------------------------------------------------------- #
+def get_provider(name: str = "auto", model: Optional[str] = None) -> LLMProvider:
+    """Return a provider. `auto` picks the best backend actually available."""
+
+    if name == "auto":
+        if os.environ.get("ANTHROPIC_API_KEY"):
+            name = "anthropic"
+        elif os.environ.get("OPENAI_API_KEY"):
+            name = "openai"
+        elif _ollama_alive():
+            name = "ollama"
+        else:
+            name = "stub"
+
+    if name == "anthropic":
+        return AnthropicProvider(model=model or "claude-sonnet-4-5")
+    if name == "openai":
+        return OpenAIProvider(model=model or "gpt-4o-mini")
+    if name == "ollama":
+        return OllamaProvider(model=model or "llama3.1:8b")
+    if name == "stub":
+        return StubProvider()
+    raise ValueError(f"unknown provider: {name}")
+
+
+def _ollama_alive(host: str = "http://127.0.0.1:11434") -> bool:
+    try:
+        import requests
+
+        return requests.get(f"{host}/api/tags", timeout=1.5).ok
+    except Exception:
+        return False

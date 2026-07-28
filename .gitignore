@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+.env
+*.key
+
+data/
+results*.json
+.cache/
+
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code local config
+.claude/

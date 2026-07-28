@@ -1,0 +1,12 @@
+pydantic>=2.0
+requests>=2.28
+pandas>=2.0
+streamlit>=1.30
+
+# Model backends. Install whichever you plan to use. The project also runs with
+# no backend installed at all, via a local Ollama server or the offline stub.
+anthropic>=0.40
+openai>=1.0
+
+# Tests
+pytest>=7.0
