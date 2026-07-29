@@ -176,19 +176,25 @@ python -m pytest tests/ -q
 streamlit run app.py
 ```
 
-For a real measurement, set a key and pick a backend:
+For a real measurement, set a key and pick a backend. Gemini has a free tier and
+is what produced the numbers above, so start there. Get a key at
+[aistudio.google.com/apikey](https://aistudio.google.com/apikey):
+
+```bash
+export GEMINI_API_KEY=...
+python benchmark.py --n 50 --provider gemini \
+  --model gemini-flash-lite-latest --min-interval 3 --out results.json
+```
+
+`--min-interval` spaces requests out to stay inside the free-tier quota. Without
+it the run trips the per-minute limit part-way through and most cases come back
+as `provider_error`.
+
+Anthropic or OpenAI instead, if you would rather pay than wait:
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
 python benchmark.py --n 50 --provider anthropic --out results.json
-```
-
-Google Gemini has a free tier, so it is the cheapest way to get real numbers.
-Get a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey):
-
-```bash
-export GEMINI_API_KEY=...
-python benchmark.py --n 50 --provider gemini --out results.json
 ```
 
 Or run a local model with no key and no cost:

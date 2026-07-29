@@ -73,7 +73,8 @@ if run:
         if provider.name == "stub":
             st.warning(
                 "Running on the rule-based stub, which is a fixture and not a model. "
-                "Set ANTHROPIC_API_KEY or start Ollama for a real run.",
+                "Set GEMINI_API_KEY (free tier), ANTHROPIC_API_KEY, or start "
+                "Ollama for a real run.",
                 icon="⚠",
             )
 

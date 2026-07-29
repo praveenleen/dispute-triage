@@ -69,7 +69,8 @@ def main() -> int:
     if provider.name == "stub":
         print(
             "  NOTE: the stub is a rule-based fixture, not a model.\n"
-            "  Set ANTHROPIC_API_KEY (or run Ollama) for a real measurement."
+            "  Set GEMINI_API_KEY (free tier), ANTHROPIC_API_KEY, or run\n"
+            "  Ollama locally for a real measurement."
         )
     print("Triaging ...")
 

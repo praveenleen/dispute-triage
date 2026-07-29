@@ -47,7 +47,8 @@ class LLMProvider(Protocol):
 # Anthropic
 # --------------------------------------------------------------------------- #
 class AnthropicProvider:
-    """Claude. Primary backend for the benchmark numbers in the README."""
+    """Claude. Not the backend behind the published numbers (see README) but
+    the one to reach for when quality matters more than free-tier quota."""
 
     name = "anthropic"
 
